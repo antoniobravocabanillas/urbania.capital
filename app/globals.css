@@ -3,8 +3,11 @@
 :root {
   --background: #061522;
   --foreground: #edf3f7;
-  --primary: #0a2137;
-  --gold: #ecad0a;
+  --primary: #071b2d;
+  --navy-deep: #021120;
+  --navy: #0a2137;
+  --gold: #e6aa35;
+  --gold-bright: #f4bd48;
   --muted: #9fb0bd;
   --panel: rgba(255, 255, 255, 0.065);
   --border: rgba(255, 255, 255, 0.12);
@@ -21,8 +24,8 @@ html {
 body {
   margin: 0;
   background:
-    radial-gradient(circle at top left, rgba(236, 173, 10, 0.11), transparent 30rem),
-    linear-gradient(135deg, #061522 0%, #0a2137 45%, #111820 100%);
+    radial-gradient(circle at top left, rgba(230, 170, 53, 0.12), transparent 30rem),
+    linear-gradient(135deg, #021120 0%, #071b2d 44%, #111820 100%);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -39,7 +42,7 @@ select {
 }
 
 ::selection {
-  background: rgba(236, 173, 10, 0.32);
+  background: rgba(230, 170, 53, 0.32);
 }
 
 .glass {
@@ -72,5 +75,69 @@ select {
 }
 
 .input:focus {
-  border-color: #ecad0a;
+  border-color: #e6aa35;
+}
+
+.urbania-wordmark {
+  color: #f4f7fb;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.38em;
+}
+
+.urbania-submark {
+  color: #e6aa35;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.58em;
+}
+
+.urbania-mark {
+  position: relative;
+  width: 42px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+
+.urbania-mark-left,
+.urbania-mark-right,
+.urbania-mark-center {
+  position: absolute;
+  display: block;
+}
+
+.urbania-mark-left {
+  left: 4px;
+  bottom: 3px;
+  width: 15px;
+  height: 34px;
+  border-left: 8px solid #f4f7fb;
+  border-bottom: 8px solid #f4f7fb;
+  border-radius: 0 0 0 22px;
+}
+
+.urbania-mark-right {
+  right: 4px;
+  bottom: 3px;
+  width: 15px;
+  height: 34px;
+  border-right: 8px solid #f4f7fb;
+  border-bottom: 8px solid #f4f7fb;
+  border-radius: 0 0 22px 0;
+}
+
+.urbania-mark-center {
+  left: 17px;
+  top: 0;
+  width: 8px;
+  height: 35px;
+  background: linear-gradient(180deg, #f4bd48, #d89524);
+  transform: skewY(-28deg);
+  box-shadow: 0 0 24px rgba(230, 170, 53, 0.25);
+}
+
+.brand-band {
+  background:
+    linear-gradient(180deg, rgba(2, 17, 32, 0.68), rgba(2, 17, 32, 0.96)),
+    radial-gradient(circle at 50% 0%, rgba(230, 170, 53, 0.16), transparent 32rem);
 }

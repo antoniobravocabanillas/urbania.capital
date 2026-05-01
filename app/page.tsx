@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Building2, CheckCircle2, FileSearch, HandCoins, Landmark, LineChart, ShieldCheck, Users } from "lucide-react";
 import { AnimatedSection } from "@/components/animated-section";
+import { UrbaniaLogo } from "@/components/brand/urbania-logo";
 import { MetricCard } from "@/components/metric-card";
 import { Button } from "@/components/ui/button";
 
@@ -17,6 +18,7 @@ export default function HomePage() {
     <div className="soft-grid">
       <section className="section-shell grid min-h-[calc(100vh-64px)] items-center gap-10 py-16 lg:grid-cols-[1.08fr_.92fr]">
         <AnimatedSection>
+          <UrbaniaLogo className="mb-8" />
           <p className="text-sm font-semibold tracking-[0.22em] text-[#ffd56a]">PROPTECH / FINTECH INMOBILIARIA</p>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight text-white md:text-6xl">
             Convierte una propiedad subutilizada en un desarrollo inmobiliario financiado por capital privado.
@@ -34,7 +36,11 @@ export default function HomePage() {
           </div>
         </AnimatedSection>
         <AnimatedSection className="glass rounded-lg p-6">
-          <div className="aspect-[4/3] rounded-lg border border-white/10 bg-[linear-gradient(140deg,rgba(236,173,10,.18),rgba(255,255,255,.06)),url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center" />
+          <div className="brand-band flex aspect-[4/3] items-center justify-center rounded-lg border border-white/10">
+            <div className="scale-150">
+              <UrbaniaLogo />
+            </div>
+          </div>
           <div className="mt-5 grid grid-cols-3 gap-3">
             {["Due diligence", "Capital privado", "Preventa"].map((item) => (
               <div key={item} className="rounded-md border border-white/10 bg-white/7 p-3 text-sm text-slate-200">{item}</div>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChartNoAxesCombined, Home, Landmark, LayoutDashboard, LogIn, Store, UserPlus, UserRound, UsersRound, Wallet } from "lucide-react";
+import { Building2, ChartNoAxesCombined, Home, Landmark, LayoutDashboard, LogIn, Settings2, Store, UserPlus, UserRound, UsersRound, Wallet } from "lucide-react";
+import { UrbaniaLogo } from "@/components/brand/urbania-logo";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -17,21 +18,16 @@ const items = [
   { href: "/participantes", label: "Participantes", icon: UsersRound },
   { href: "/propietario", label: "Propietario", icon: Landmark },
   { href: "/compradores", label: "Compradores", icon: UserRound },
+  { href: "/admin", label: "Admin", icon: Settings2 },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden min-h-screen w-72 shrink-0 border-r border-white/10 bg-[#061522]/92 px-5 py-6 lg:block">
+    <aside className="hidden min-h-screen w-72 shrink-0 border-r border-white/10 bg-[#021120]/95 px-5 py-6 lg:block">
       <Link href="/" className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#ECAD0A] text-[#071522]">
-          <Landmark size={21} />
-        </div>
-        <div>
-          <p className="text-sm font-semibold tracking-[0.18em] text-white">URBANIA</p>
-          <p className="text-xs text-slate-400">CAPITAL S.A.</p>
-        </div>
+        <UrbaniaLogo />
       </Link>
       <nav className="mt-9 space-y-1">
         {items.map((item) => {

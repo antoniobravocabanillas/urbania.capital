@@ -76,12 +76,14 @@ npm run start
 - `/participantes`: alta y validacion operativa de participantes.
 - `/propietario`: portal para propietario.
 - `/compradores`: unidades en preventa.
+- `/admin`: panel administrador para gestionar operacion, identidad, documentos y modulos internos.
 
 ## Backend / logica de negocio
 
 La demo expone API routes compatibles con Netlify:
 
 - `GET /api/health`: healthcheck para Netlify y monitoreo.
+- `GET /api/admin/summary`: resumen operativo para panel administrador.
 - `GET /api/projects`: pipeline de proyectos con filtros `district` y `status`.
 - `GET /api/projects/[id]`: detalle enriquecido del proyecto.
 - `GET /api/dashboard`: resumen del inversor.
@@ -133,6 +135,12 @@ Los errores devuelven:
 - `app/api/**/route.ts`: funciones serverless Next.js para Netlify.
 - `prisma/schema.prisma`: modelos Postgres de participantes, proyectos, marketplace, wallet, unidades y simulaciones.
 - `prisma/seed.js`: datos iniciales de demo para Prisma Postgres.
+
+### Identidad corporativa
+
+- `components/brand/urbania-logo.tsx`: isotipo y wordmark construido para UI.
+- `public/brand/urbania-identity-board.png`: referencia visual de marca.
+- La paleta principal usa azul profundo `#021120 / #071B2D` y dorado `#E6AA35`.
 
 ### Nota Netlify
 
