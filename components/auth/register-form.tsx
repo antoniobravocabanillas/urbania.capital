@@ -47,15 +47,15 @@ export function RegisterForm() {
     });
     const payload = await response.json();
 
-    if (!payload.ok) {
-      setErrors(payload.errors ?? ["No se pudo crear el usuario."]);
+    if (!response.ok) {
+      setErrors(payload.error?.details ?? ["No se pudo crear el usuario."]);
       setLoading(false);
       return;
     }
 
-    window.localStorage.setItem("urbania_session", JSON.stringify({ token: payload.token, user: payload.user }));
+    window.localStorage.setItem("urbania_session", JSON.stringify({ token: payload.data.token, user: payload.data.user }));
     window.dispatchEvent(new Event("urbania-session-change"));
-    setNextStep(payload.nextStep);
+    setNextStep(payload.data.nextStep);
     setLoading(false);
     setTimeout(() => router.push("/dashboard"), 900);
   }

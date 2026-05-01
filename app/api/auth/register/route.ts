@@ -1,9 +1,11 @@
-import { NextResponse } from "next/server";
 import { registerUser, type RegisterInput } from "@/lib/domain/auth";
+import { created, fail } from "@/lib/server/api-response";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as RegisterInput;
   const result = registerUser(body);
 
-  return NextResponse.json(result, { status: result.ok ? 201 : 422 });
+  if (!result.ok) return fail("No se pudo crear el registro", 422, result.errors);
+
+  return created(result);
 }

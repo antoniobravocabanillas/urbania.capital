@@ -24,13 +24,13 @@ export function LoginForm() {
     });
     const payload = await response.json();
 
-    if (!payload.ok) {
-      setError(payload.errors?.[0] ?? "No se pudo iniciar sesion.");
+    if (!response.ok) {
+      setError(payload.error?.details?.[0] ?? "No se pudo iniciar sesion.");
       setLoading(false);
       return;
     }
 
-    window.localStorage.setItem("urbania_session", JSON.stringify({ token: payload.token, user: payload.user }));
+    window.localStorage.setItem("urbania_session", JSON.stringify({ token: payload.data.token, user: payload.data.user }));
     window.dispatchEvent(new Event("urbania-session-change"));
     setLoading(false);
     router.push("/dashboard");

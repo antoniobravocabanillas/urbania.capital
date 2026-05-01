@@ -60,14 +60,59 @@ npm run start
 
 La demo expone API routes compatibles con Netlify:
 
+- `GET /api/health`: healthcheck para Netlify y monitoreo.
+- `GET /api/projects`: pipeline de proyectos con filtros `district` y `status`.
+- `GET /api/projects/[id]`: detalle enriquecido del proyecto.
+- `GET /api/dashboard`: resumen del inversor.
+- `GET /api/wallet`: participaciones, valor actual e historial.
+- `GET /api/marketplace/offers`: ofertas internas, opcional `projectId`.
 - `GET /api/participants`: lista participantes mock con readiness operativo.
 - `POST /api/participants`: crea participante y aplica reglas de validacion.
 - `POST /api/auth/register`: crea usuario demo, participante y siguiente paso de onboarding.
 - `POST /api/auth/login`: valida credenciales demo y devuelve sesion local.
 - `POST /api/simulations`: calcula potencial inmobiliario con supuestos por distrito.
 - `POST /api/marketplace/orders`: evalua elegibilidad y precio de una orden privada.
+- `GET /api/buyers/units`: unidades de preventa, opcional `status`.
+- `GET /api/owners/portfolio`: vista del propietario aportante.
+- `GET /api/onboarding?role=investor`: checklist documental por rol.
 
 La logica vive en `lib/domain/` para poder migrarla luego a una base real, colas de aprobacion y servicios externos.
+
+Todas las respuestas del backend usan un contrato uniforme:
+
+```json
+{
+  "data": {},
+  "meta": {
+    "requestId": "req_xxxxxxxx",
+    "generatedAt": "2026-05-01T00:00:00.000Z",
+    "environment": "demo"
+  }
+}
+```
+
+Los errores devuelven:
+
+```json
+{
+  "error": {
+    "message": "Mensaje del error",
+    "details": []
+  },
+  "meta": {}
+}
+```
+
+### Arquitectura backend
+
+- `lib/server/api-response.ts`: helpers de respuestas API uniformes.
+- `lib/server/repositories.ts`: repositorio mock reemplazable por DB.
+- `lib/domain/`: reglas de negocio por dominio.
+- `app/api/**/route.ts`: funciones serverless Next.js para Netlify.
+
+### Nota Netlify
+
+Netlify Functions son stateless. Por eso esta demo usa datos mock locales. Para produccion, conectar una base externa como Supabase, Neon, PlanetScale o Fauna, y mover sesiones a cookies httpOnly con hashing real de contrasenas.
 
 Credenciales demo:
 
