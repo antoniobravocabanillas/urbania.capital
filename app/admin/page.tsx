@@ -12,11 +12,13 @@ import {
   Store,
   UsersRound,
 } from "lucide-react";
+import { AdminWorkspace } from "@/components/admin/admin-workspace";
 import { UrbaniaLogo } from "@/components/brand/urbania-logo";
 import { MetricCard } from "@/components/metric-card";
-import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { getAdminSummary } from "@/lib/domain/admin";
+import { getProjectPipeline } from "@/lib/domain/projects";
+import { marketplaceRepository, participantRepository, buyerRepository } from "@/lib/server/repositories";
 import { currency } from "@/lib/utils";
 
 const adminModules = [
@@ -29,7 +31,17 @@ const adminModules = [
 ];
 
 export default async function AdminPage() {
-  const summary = await getAdminSummary();
+  const [summary, projects, participants, offers, units] = await Promise.all([
+    getAdminSummary(),
+    getProjectPipeline(),
+    participantRepository.list(),
+    marketplaceRepository.listOffers(),
+    buyerRepository.listUnits(),
+  ]);
+  const offersWithProjects = offers.map((offer) => ({
+    ...offer,
+    projectName: projects.find((project) => project.id === offer.projectId)?.name ?? offer.projectId,
+  }));
 
   return (
     <div className="section-shell py-10">
@@ -43,6 +55,9 @@ export default async function AdminPage() {
         </div>
         <div className="glass rounded-lg p-5">
           <UrbaniaLogo />
+          <div className="mt-5 rounded-md border border-[#E6AA35]/25 bg-[#E6AA35]/8 p-3 text-sm text-[#ffd56a]">
+            Admin demo: admin@urbania.capital / UrbaniaAdmin123
+          </div>
           <p className="mt-5 text-sm leading-6 text-slate-300">
             Identidad institucional: azul profundo, dorado arquitectonico, alto contraste y lenguaje de banca privada.
           </p>
@@ -137,6 +152,8 @@ export default async function AdminPage() {
           </div>
         </section>
       </div>
+
+      <AdminWorkspace projects={projects} participants={participants} offers={offersWithProjects} units={units} />
     </div>
   );
 }

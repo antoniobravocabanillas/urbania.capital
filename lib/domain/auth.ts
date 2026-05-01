@@ -1,5 +1,5 @@
 import { createParticipant, participantSeeds } from "@/lib/domain/participants";
-import type { ParticipantInput, ParticipantRole } from "@/lib/domain/types";
+import type { ParticipantInput, ParticipantRole, UserRole } from "@/lib/domain/types";
 
 export type RegisterInput = ParticipantInput & {
   password: string;
@@ -16,7 +16,7 @@ const demoUsers = [
     id: "UC-U-1002",
     email: "inversor@demo.pe",
     password: "Urbania123",
-    role: "investor" as ParticipantRole,
+    role: "investor" as UserRole,
     name: "Inversor Privado 2841",
     participantId: "UC-P-1002",
   },
@@ -24,9 +24,17 @@ const demoUsers = [
     id: "UC-U-1001",
     email: "propietario@demo.pe",
     password: "Urbania123",
-    role: "owner" as ParticipantRole,
+    role: "owner" as UserRole,
     name: "Familia Rivas",
     participantId: "UC-P-1001",
+  },
+  {
+    id: "UC-U-0001",
+    email: "admin@urbania.capital",
+    password: "UrbaniaAdmin123",
+    role: "admin" as UserRole,
+    name: "Administrador Urbania",
+    participantId: null,
   },
 ];
 
@@ -61,11 +69,11 @@ export function loginUser(input: LoginInput) {
   if (!user || user.password !== input.password) {
     return {
       ok: false,
-      errors: ["Credenciales invalidas. Usa inversor@demo.pe / Urbania123 para la demo."],
+      errors: ["Credenciales invalidas. Usa admin@urbania.capital / UrbaniaAdmin123 para administrar."],
     };
   }
 
-  const participant = participantSeeds.find((item) => item.id === user.participantId);
+  const participant = user.participantId ? participantSeeds.find((item) => item.id === user.participantId) : null;
 
   return {
     ok: true,

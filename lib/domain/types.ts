@@ -1,4 +1,5 @@
 export type ParticipantRole = "owner" | "investor" | "buyer" | "strategic_partner" | "legal_advisor";
+export type UserRole = ParticipantRole | "admin";
 
 export type RiskProfile = "conservative" | "balanced" | "growth" | "professional";
 

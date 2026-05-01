@@ -62,7 +62,8 @@ export function LoginForm() {
 
       <div className="mt-5 rounded-md border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
         <p className="font-semibold text-white">Credenciales demo</p>
-        <p className="mt-2">Inversor: inversor@demo.pe / Urbania123</p>
+        <p className="mt-2">Admin: admin@urbania.capital / UrbaniaAdmin123</p>
+        <p>Inversor: inversor@demo.pe / Urbania123</p>
         <p>Propietario: propietario@demo.pe / Urbania123</p>
       </div>
 

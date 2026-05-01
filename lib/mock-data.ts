@@ -110,8 +110,8 @@ export const walletRows = [
 ];
 
 export const buyerUnits = [
-  { project: "Alameda Pueblo Libre", unit: "602", area: 68, price: 112000, status: "Disponible" },
-  { project: "Costa Magdalena", unit: "704", area: 54, price: 103000, status: "Reservado" },
-  { project: "Parque Jesus Maria", unit: "301", area: 82, price: 139000, status: "Disponible" },
-  { project: "Costa Magdalena", unit: "203", area: 46, price: 89000, status: "Disponible" },
+  { id: "unit-pl-602", project: "Alameda Pueblo Libre", unit: "602", area: 68, price: 112000, status: "Disponible" },
+  { id: "unit-mg-704", project: "Costa Magdalena", unit: "704", area: 54, price: 103000, status: "Reservado" },
+  { id: "unit-jm-301", project: "Parque Jesus Maria", unit: "301", area: 82, price: 139000, status: "Disponible" },
+  { id: "unit-mg-203", project: "Costa Magdalena", unit: "203", area: 46, price: 89000, status: "Disponible" },
 ];

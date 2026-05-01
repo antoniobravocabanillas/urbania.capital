@@ -35,6 +35,43 @@ export const projectRepository = {
 
     return projects.find((project) => project.id === id);
   },
+  async update(id: string, input: Partial<{
+    name: string;
+    district: string;
+    targetCapital: number;
+    raisedCapital: number;
+    roi: number;
+    durationMonths: number;
+    minInvestment: number;
+    status: string;
+    referencePrice: number;
+    lastOperation: number;
+    description: string;
+  }>) {
+    if (hasDatabaseUrl()) {
+      const row = await prisma.project.update({
+        where: { id },
+        data: {
+          name: input.name,
+          district: input.district,
+          targetCapital: input.targetCapital,
+          raisedCapital: input.raisedCapital,
+          roi: input.roi,
+          durationMonths: input.durationMonths,
+          minInvestment: input.minInvestment,
+          status: input.status ? toDbProjectStatus(input.status) : undefined,
+          referencePrice: input.referencePrice,
+          lastOperation: input.lastOperation,
+          description: input.description,
+        },
+        include: { timeline: { orderBy: { order: "asc" } } },
+      });
+      return mapDbProject(row);
+    }
+
+    const project = projects.find((item) => item.id === id);
+    return project ? { ...project, ...input } : undefined;
+  },
 };
 
 export const participantRepository = {
@@ -90,6 +127,25 @@ export const participantRepository = {
 
     return mapDbParticipant(row);
   },
+  async update(id: string, input: Partial<Pick<Participant, "status" | "complianceNotes" | "ticketTarget" | "district" | "phone" | "email">>) {
+    if (hasDatabaseUrl()) {
+      const row = await prisma.participant.update({
+        where: { code: id },
+        data: {
+          status: input.status,
+          complianceNotes: input.complianceNotes,
+          ticketTarget: input.ticketTarget,
+          district: input.district,
+          phone: input.phone,
+          email: input.email,
+        },
+      });
+      return mapDbParticipant(row);
+    }
+
+    const participant = participantSeeds.find((item) => item.id === id);
+    return participant ? { ...participant, ...input } : undefined;
+  },
 };
 
 export const marketplaceRepository = {
@@ -111,6 +167,25 @@ export const marketplaceRepository = {
     }
 
     return marketplaceOffers.filter((offer) => !projectId || offer.projectId === projectId);
+  },
+  async updateOffer(id: string, input: Partial<{ amount: number; price: number; spread: number }>) {
+    if (hasDatabaseUrl()) {
+      const row = await prisma.marketplaceOffer.update({
+        where: { id },
+        data: input,
+      });
+      return {
+        id: row.id,
+        projectId: row.projectId,
+        seller: row.seller,
+        amount: row.amount,
+        price: row.price,
+        spread: row.spread,
+      };
+    }
+
+    const offer = marketplaceOffers.find((item) => String(item.id) === id);
+    return offer ? { ...offer, ...input } : undefined;
   },
 };
 
@@ -146,6 +221,7 @@ export const buyerRepository = {
         orderBy: [{ projectId: "asc" }, { unit: "asc" }],
       });
       return rows.map((row) => ({
+        id: row.id,
         project: row.project.name,
         unit: row.unit,
         area: row.area,
@@ -155,6 +231,30 @@ export const buyerRepository = {
     }
 
     return buyerUnits.filter((unit) => !status || unit.status === status);
+  },
+  async updateUnit(id: string, input: Partial<{ status: string; price: number; area: number }>) {
+    if (hasDatabaseUrl()) {
+      const row = await prisma.buyerUnit.update({
+        where: { id },
+        data: {
+          status: input.status ? toDbUnitStatus(input.status) : undefined,
+          price: input.price,
+          area: input.area,
+        },
+        include: { project: true },
+      });
+      return {
+        id: row.id,
+        project: row.project.name,
+        unit: row.unit,
+        area: row.area,
+        price: row.price,
+        status: row.status,
+      };
+    }
+
+    const unit = buyerUnits.find((item) => item.id === id);
+    return unit ? { ...unit, ...input } : undefined;
   },
 };
 

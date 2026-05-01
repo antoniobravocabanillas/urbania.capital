@@ -86,16 +86,20 @@ La demo expone API routes compatibles con Netlify:
 - `GET /api/admin/summary`: resumen operativo para panel administrador.
 - `GET /api/projects`: pipeline de proyectos con filtros `district` y `status`.
 - `GET /api/projects/[id]`: detalle enriquecido del proyecto.
+- `PATCH /api/projects/[id]`: actualiza estado, capital, ROI y valor de referencia.
 - `GET /api/dashboard`: resumen del inversor.
 - `GET /api/wallet`: participaciones, valor actual e historial.
 - `GET /api/marketplace/offers`: ofertas internas, opcional `projectId`.
+- `PATCH /api/marketplace/offers/[id]`: actualiza cantidad, precio y spread.
 - `GET /api/participants`: lista participantes mock con readiness operativo.
 - `POST /api/participants`: crea participante y aplica reglas de validacion.
+- `PATCH /api/participants/[id]`: actualiza estado compliance, ticket y notas.
 - `POST /api/auth/register`: crea usuario demo, participante y siguiente paso de onboarding.
 - `POST /api/auth/login`: valida credenciales demo y devuelve sesion local.
 - `POST /api/simulations`: calcula potencial inmobiliario con supuestos por distrito.
 - `POST /api/marketplace/orders`: evalua elegibilidad y precio de una orden privada.
 - `GET /api/buyers/units`: unidades de preventa, opcional `status`.
+- `PATCH /api/buyers/units/[id]`: actualiza estado, area y precio de unidad.
 - `GET /api/owners/portfolio`: vista del propietario aportante.
 - `GET /api/onboarding?role=investor`: checklist documental por rol.
 
@@ -148,6 +152,7 @@ Netlify Functions son stateless. Esta version usa Prisma Postgres cuando `DATABA
 
 Credenciales demo:
 
+- Admin: `admin@urbania.capital` / `UrbaniaAdmin123`
 - `inversor@demo.pe` / `Urbania123`
 - `propietario@demo.pe` / `Urbania123`
 
