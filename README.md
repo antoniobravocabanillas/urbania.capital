@@ -25,6 +25,7 @@ En Netlify:
 - Publish directory: `.next`
 - Plugin: `@netlify/plugin-nextjs`
 - Environment variable: `DATABASE_URL`
+- El build ejecuta `prisma generate` y aplica `prisma db push` automaticamente si `DATABASE_URL` existe.
 
 Para Prisma Postgres, copia el connection string de Prisma y agregalo en Netlify:
 
@@ -42,6 +43,8 @@ Luego inicializa la base:
 npm run db:push
 npm run db:seed
 ```
+
+En Netlify no subas `.env.local`; configura la variable desde el panel. Si el registro queda cargando, revisa que el deploy mas reciente haya corrido despues de agregar `DATABASE_URL`.
 
 ## Scripts
 

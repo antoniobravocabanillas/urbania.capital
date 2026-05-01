@@ -40,24 +40,29 @@ export function RegisterForm() {
     setErrors([]);
     setNextStep("");
 
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    const payload = await response.json();
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const text = await response.text();
+      const payload = text ? JSON.parse(text) : null;
 
-    if (!response.ok) {
-      setErrors(payload.error?.details ?? ["No se pudo crear el usuario."]);
+      if (!response.ok) {
+        setErrors(payload?.error?.details ?? [payload?.error?.message ?? "No se pudo crear el usuario."]);
+        return;
+      }
+
+      window.localStorage.setItem("urbania_session", JSON.stringify({ token: payload.data.token, user: payload.data.user }));
+      window.dispatchEvent(new Event("urbania-session-change"));
+      setNextStep(payload.data.nextStep);
+      setTimeout(() => router.push("/dashboard"), 900);
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : "No se pudo conectar con el servidor."]);
+    } finally {
       setLoading(false);
-      return;
     }
-
-    window.localStorage.setItem("urbania_session", JSON.stringify({ token: payload.data.token, user: payload.data.user }));
-    window.dispatchEvent(new Event("urbania-session-change"));
-    setNextStep(payload.data.nextStep);
-    setLoading(false);
-    setTimeout(() => router.push("/dashboard"), 900);
   }
 
   return (
