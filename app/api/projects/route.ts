@@ -6,5 +6,5 @@ export async function GET(request: Request) {
   const district = url.searchParams.get("district") ?? undefined;
   const status = url.searchParams.get("status") ?? undefined;
 
-  return ok(getProjectPipeline({ district, status }));
+  return ok(await getProjectPipeline({ district, status }));
 }

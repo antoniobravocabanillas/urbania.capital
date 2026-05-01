@@ -1,11 +1,12 @@
 import { projectRepository } from "@/lib/server/repositories";
 
-export function getProjectPipeline(filters?: { district?: string; status?: string }) {
-  return projectRepository.list(filters).map(enrichProject);
+export async function getProjectPipeline(filters?: { district?: string; status?: string }) {
+  const projects = await projectRepository.list(filters);
+  return projects.map(enrichProject);
 }
 
-export function getProjectDetail(id: string) {
-  const project = projectRepository.findById(id);
+export async function getProjectDetail(id: string) {
+  const project = await projectRepository.findById(id);
   if (!project) return null;
 
   return {
@@ -24,7 +25,7 @@ export function getProjectDetail(id: string) {
   };
 }
 
-function enrichProject(project: ReturnType<typeof projectRepository.list>[number]) {
+function enrichProject(project: Awaited<ReturnType<typeof projectRepository.list>>[number]) {
   const financedPercent = Math.round((project.raisedCapital / project.targetCapital) * 100);
   const totalStructuredCapital = project.ownerContribution + project.targetCapital + project.presale + project.debt;
   const fundingGap = Math.max(project.targetCapital - project.raisedCapital, 0);

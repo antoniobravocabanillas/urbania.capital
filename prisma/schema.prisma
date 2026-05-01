@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ParticipantType {
+  natural
+  company
+}
+
+enum ParticipantRole {
+  owner
+  investor
+  buyer
+  strategic_partner
+  legal_advisor
+}
+
+enum ParticipantStatus {
+  draft
+  pending_review
+  verified
+  rejected
+}
+
+enum RiskProfile {
+  conservative
+  balanced
+  growth
+  professional
+}
+
+enum ProjectStatus {
+  Estructuracion
+  Financiando
+  En_obra
+  Preventa
+}
+
+enum WalletAction {
+  compra
+  venta
+  distribucion
+}
+
+enum UnitStatus {
+  Disponible
+  Reservado
+  Vendido
+}
+
+model Participant {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  type            ParticipantType
+  role            ParticipantRole
+  name            String
+  document        String
+  email           String            @unique
+  phone           String
+  district        String?
+  ticketTarget    Int?
+  riskProfile     RiskProfile?
+  status          ParticipantStatus @default(pending_review)
+  complianceNotes String[]          @default([])
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  walletEntries   WalletEntry[]
+}
+
+model Project {
+  id                     String             @id
+  name                   String
+  district               String
+  address                String
+  floors                 Int
+  units                  Int
+  targetCapital          Int
+  raisedCapital          Int
+  roi                    Float
+  durationMonths         Int
+  minInvestment          Int
+  status                 ProjectStatus
+  referencePrice         Int
+  lastOperation          Int
+  ownerContribution      Int
+  presale                Int
+  debt                   Int
+  description            String
+  timeline               ProjectTimeline[]
+  marketplaceOffers      MarketplaceOffer[]
+  walletEntries          WalletEntry[]
+  buyerUnits             BuyerUnit[]
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+}
+
+model ProjectTimeline {
+  id        String  @id @default(cuid())
+  projectId String
+  label     String
+  state     String
+  order     Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model MarketplaceOffer {
+  id        String   @id @default(cuid())
+  projectId String
+  seller    String
+  amount    Int
+  price     Int
+  spread    Float
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model WalletEntry {
+  id            String       @id @default(cuid())
+  participantId String?
+  projectId     String
+  units         Int
+  value         Int
+  action        WalletAction
+  date          DateTime
+  participant   Participant? @relation(fields: [participantId], references: [id])
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model BuyerUnit {
+  id        String     @id @default(cuid())
+  projectId String
+  unit      String
+  area      Int
+  price     Int
+  status    UnitStatus @default(Disponible)
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model PropertySimulation {
+  id               String   @id @default(cuid())
+  address          String
+  district         String
+  area             Int
+  zoning           String
+  propertyState    String
+  floors           Int
+  units            Int
+  projectValue     Int
+  constructionCost Int
+  softCosts        Int
+  estimatedMargin  Float
+  ownerOption      String
+  createdAt        DateTime @default(now())
+}

@@ -24,6 +24,24 @@ En Netlify:
 - Build command: `npm run build`
 - Publish directory: `.next`
 - Plugin: `@netlify/plugin-nextjs`
+- Environment variable: `DATABASE_URL`
+
+Para Prisma Postgres, copia el connection string de Prisma y agregalo en Netlify:
+
+`Site configuration -> Environment variables -> Add a variable -> DATABASE_URL`
+
+Localmente, crea `.env.local`:
+
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/postgres?sslmode=require"
+```
+
+Luego inicializa la base:
+
+```bash
+npm run db:push
+npm run db:seed
+```
 
 ## Scripts
 
@@ -106,13 +124,16 @@ Los errores devuelven:
 ### Arquitectura backend
 
 - `lib/server/api-response.ts`: helpers de respuestas API uniformes.
-- `lib/server/repositories.ts`: repositorio mock reemplazable por DB.
+- `lib/server/db.ts`: Prisma Client compartido para Next.js/Netlify.
+- `lib/server/repositories.ts`: repositorios Prisma con fallback mock si no existe `DATABASE_URL`.
 - `lib/domain/`: reglas de negocio por dominio.
 - `app/api/**/route.ts`: funciones serverless Next.js para Netlify.
+- `prisma/schema.prisma`: modelos Postgres de participantes, proyectos, marketplace, wallet, unidades y simulaciones.
+- `prisma/seed.js`: datos iniciales de demo para Prisma Postgres.
 
 ### Nota Netlify
 
-Netlify Functions son stateless. Por eso esta demo usa datos mock locales. Para produccion, conectar una base externa como Supabase, Neon, PlanetScale o Fauna, y mover sesiones a cookies httpOnly con hashing real de contrasenas.
+Netlify Functions son stateless. Esta version usa Prisma Postgres cuando `DATABASE_URL` existe y fallback mock cuando no existe. Para produccion, mover sesiones a cookies httpOnly, guardar usuarios con hashing real de contrasenas y agregar KYC/KYB persistente.
 
 Credenciales demo:
 

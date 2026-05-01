@@ -1,39 +1,135 @@
+import { ProjectStatus as DbProjectStatus, UnitStatus as DbUnitStatus } from "@prisma/client";
 import { buyerUnits, marketplaceOffers, portfolioSeries, projects, walletRows } from "@/lib/mock-data";
 import { participantSeeds } from "@/lib/domain/participants";
+import type { Participant, ParticipantInput } from "@/lib/domain/types";
+import { hasDatabaseUrl, prisma } from "@/lib/server/db";
 
 export const projectRepository = {
-  list(filters?: { district?: string; status?: string }) {
+  async list(filters?: { district?: string; status?: string }) {
+    if (hasDatabaseUrl()) {
+      const rows = await prisma.project.findMany({
+        where: {
+          district: filters?.district,
+          status: filters?.status ? toDbProjectStatus(filters.status) : undefined,
+        },
+        include: { timeline: { orderBy: { order: "asc" } } },
+        orderBy: { createdAt: "asc" },
+      });
+      return rows.map(mapDbProject);
+    }
+
     return projects.filter((project) => {
       if (filters?.district && project.district !== filters.district) return false;
       if (filters?.status && project.status !== filters.status) return false;
       return true;
     });
   },
-  findById(id: string) {
+  async findById(id: string) {
+    if (hasDatabaseUrl()) {
+      const project = await prisma.project.findUnique({
+        where: { id },
+        include: { timeline: { orderBy: { order: "asc" } } },
+      });
+      return project ? mapDbProject(project) : undefined;
+    }
+
     return projects.find((project) => project.id === id);
   },
 };
 
 export const participantRepository = {
-  list() {
+  async list() {
+    if (hasDatabaseUrl()) {
+      const rows = await prisma.participant.findMany({ orderBy: { createdAt: "asc" } });
+      return rows.map(mapDbParticipant);
+    }
+
     return participantSeeds;
   },
-  findById(id: string) {
+  async findById(id: string) {
+    if (hasDatabaseUrl()) {
+      const row = await prisma.participant.findFirst({ where: { OR: [{ id }, { code: id }] } });
+      return row ? mapDbParticipant(row) : undefined;
+    }
+
     return participantSeeds.find((participant) => participant.id === id);
   },
-  findByEmail(email: string) {
+  async findByEmail(email: string) {
+    if (hasDatabaseUrl()) {
+      const row = await prisma.participant.findUnique({ where: { email } });
+      return row ? mapDbParticipant(row) : undefined;
+    }
+
     return participantSeeds.find((participant) => participant.email.toLowerCase() === email.toLowerCase());
+  },
+  async create(input: ParticipantInput & { code: string; status: Participant["status"]; complianceNotes: string[] }) {
+    if (!hasDatabaseUrl()) {
+      return {
+        id: input.code,
+        ...input,
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    const row = await prisma.participant.create({
+      data: {
+        code: input.code,
+        type: input.type,
+        role: input.role,
+        name: input.name,
+        document: input.document,
+        email: input.email,
+        phone: input.phone,
+        district: input.district,
+        ticketTarget: input.ticketTarget,
+        riskProfile: input.riskProfile,
+        status: input.status,
+        complianceNotes: input.complianceNotes,
+      },
+    });
+
+    return mapDbParticipant(row);
   },
 };
 
 export const marketplaceRepository = {
-  listOffers(projectId?: string) {
+  async listOffers(projectId?: string) {
+    if (hasDatabaseUrl()) {
+      const rows = await prisma.marketplaceOffer.findMany({
+        where: { projectId },
+        include: { project: true },
+        orderBy: { createdAt: "desc" },
+      });
+      return rows.map((row) => ({
+        id: row.id,
+        projectId: row.projectId,
+        seller: row.seller,
+        amount: row.amount,
+        price: row.price,
+        spread: row.spread,
+      }));
+    }
+
     return marketplaceOffers.filter((offer) => !projectId || offer.projectId === projectId);
   },
 };
 
 export const walletRepository = {
-  listRows() {
+  async listRows() {
+    if (hasDatabaseUrl()) {
+      const rows = await prisma.walletEntry.findMany({
+        include: { project: true },
+        orderBy: { date: "desc" },
+      });
+      return rows.map((row) => ({
+        project: row.project.name,
+        units: row.units,
+        value: row.value,
+        action: toUiWalletAction(row.action),
+        date: row.date.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" }),
+      }));
+    }
+
     return walletRows;
   },
   series() {
@@ -42,7 +138,82 @@ export const walletRepository = {
 };
 
 export const buyerRepository = {
-  listUnits(status?: string) {
+  async listUnits(status?: string) {
+    if (hasDatabaseUrl()) {
+      const rows = await prisma.buyerUnit.findMany({
+        where: { status: status ? toDbUnitStatus(status) : undefined },
+        include: { project: true },
+        orderBy: [{ projectId: "asc" }, { unit: "asc" }],
+      });
+      return rows.map((row) => ({
+        project: row.project.name,
+        unit: row.unit,
+        area: row.area,
+        price: row.price,
+        status: row.status,
+      }));
+    }
+
     return buyerUnits.filter((unit) => !status || unit.status === status);
   },
 };
+
+function mapDbProject(project: any) {
+  return {
+    id: project.id,
+    name: project.name,
+    district: project.district,
+    address: project.address,
+    floors: project.floors,
+    units: project.units,
+    targetCapital: project.targetCapital,
+    raisedCapital: project.raisedCapital,
+    roi: project.roi,
+    durationMonths: project.durationMonths,
+    minInvestment: project.minInvestment,
+    status: toUiProjectStatus(project.status),
+    referencePrice: project.referencePrice,
+    lastOperation: project.lastOperation,
+    ownerContribution: project.ownerContribution,
+    presale: project.presale,
+    debt: project.debt,
+    description: project.description,
+    timeline: project.timeline?.map((item: any) => [item.label, item.state]) ?? [],
+  };
+}
+
+function mapDbParticipant(row: any): Participant {
+  return {
+    id: row.code,
+    type: row.type,
+    role: row.role,
+    name: row.name,
+    document: row.document,
+    email: row.email,
+    phone: row.phone,
+    district: row.district ?? undefined,
+    ticketTarget: row.ticketTarget ?? undefined,
+    riskProfile: row.riskProfile ?? undefined,
+    status: row.status,
+    complianceNotes: row.complianceNotes,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function toDbProjectStatus(status: string): DbProjectStatus {
+  return (status === "En obra" ? "En_obra" : status) as DbProjectStatus;
+}
+
+function toUiProjectStatus(status: string) {
+  return status === "En_obra" ? "En obra" : status;
+}
+
+function toDbUnitStatus(status: string): DbUnitStatus {
+  return status as DbUnitStatus;
+}
+
+function toUiWalletAction(action: string) {
+  if (action === "compra") return "Compra";
+  if (action === "venta") return "Venta";
+  return "Distribucion";
+}

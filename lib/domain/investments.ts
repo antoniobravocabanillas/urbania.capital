@@ -1,9 +1,10 @@
-import { marketplaceOffers, projects } from "@/lib/mock-data";
+import { projects } from "@/lib/mock-data";
 import { participantSeeds } from "@/lib/domain/participants";
 import type { MarketplaceOrderInput } from "@/lib/domain/types";
+import { marketplaceRepository, participantRepository, projectRepository } from "@/lib/server/repositories";
 
-export function evaluateInvestmentEligibility(participantId: string, amountUsd: number) {
-  const participant = participantSeeds.find((item) => item.id === participantId);
+export async function evaluateInvestmentEligibility(participantId: string, amountUsd: number) {
+  const participant = (await participantRepository.findById(participantId)) ?? participantSeeds.find((item) => item.id === participantId);
 
   if (!participant) return { approved: false, reason: "Participante no encontrado" };
   if (participant.role !== "investor") return { approved: false, reason: "Solo inversores pueden invertir en participaciones internas" };
@@ -13,16 +14,16 @@ export function evaluateInvestmentEligibility(participantId: string, amountUsd: 
   return { approved: true, reason: "Elegible para revision y firma documental" };
 }
 
-export function priceMarketplaceOrder(input: MarketplaceOrderInput) {
-  const project = projects.find((item) => item.id === input.projectId);
+export async function priceMarketplaceOrder(input: MarketplaceOrderInput) {
+  const project = (await projectRepository.findById(input.projectId)) ?? projects.find((item) => item.id === input.projectId);
   if (!project) return { accepted: false, reason: "Proyecto no encontrado" };
 
   const total = input.amount * input.limitPrice;
-  const eligibility = evaluateInvestmentEligibility(input.participantId, total);
+  const eligibility = await evaluateInvestmentEligibility(input.participantId, total);
   if (!eligibility.approved) return { accepted: false, reason: eligibility.reason };
 
   const spread = ((input.limitPrice - project.referencePrice) / project.referencePrice) * 100;
-  const similarOffers = marketplaceOffers.filter((offer) => offer.projectId === input.projectId);
+  const similarOffers = await marketplaceRepository.listOffers(input.projectId);
 
   return {
     accepted: true,

@@ -1,10 +1,12 @@
-import { createParticipant, evaluateParticipantReadiness, participantSeeds } from "@/lib/domain/participants";
+import { createParticipant, evaluateParticipantReadiness } from "@/lib/domain/participants";
 import type { ParticipantInput } from "@/lib/domain/types";
 import { created, ok } from "@/lib/server/api-response";
+import { participantRepository } from "@/lib/server/repositories";
 
 export async function GET() {
+  const participants = await participantRepository.list();
   return ok(
-    participantSeeds.map((participant) => ({
+    participants.map((participant) => ({
       ...participant,
       readiness: evaluateParticipantReadiness(participant),
     })),
@@ -14,9 +16,15 @@ export async function GET() {
 export async function POST(request: Request) {
   const body = (await request.json()) as ParticipantInput;
   const participant = createParticipant(body);
+  const persisted = await participantRepository.create({
+    ...body,
+    code: participant.id,
+    status: participant.status,
+    complianceNotes: participant.complianceNotes,
+  });
 
   return created({
-    ...participant,
-    readiness: evaluateParticipantReadiness(participant),
+    ...persisted,
+    readiness: evaluateParticipantReadiness(persisted),
   });
 }

@@ -5,5 +5,5 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const status = url.searchParams.get("status") ?? undefined;
 
-  return ok(buyerRepository.listUnits(status));
+  return ok(await buyerRepository.listUnits(status));
 }

@@ -1,9 +1,10 @@
-import { projects, walletRows } from "@/lib/mock-data";
+import { projects } from "@/lib/mock-data";
 import { walletRepository } from "@/lib/server/repositories";
 
-export function getInvestorDashboard() {
-  const investedValue = walletRows.reduce((total, row) => total + row.value, 0);
-  const activeProjects = new Set(walletRows.map((row) => row.project)).size;
+export async function getInvestorDashboard() {
+  const rows = await walletRepository.listRows();
+  const investedValue = rows.reduce((total, row) => total + row.value, 0);
+  const activeProjects = new Set(rows.map((row) => row.project)).size;
   const projectedRoi =
     projects.reduce((total, project) => total + project.roi, 0) / Math.max(projects.length, 1);
 
@@ -24,8 +25,8 @@ export function getInvestorDashboard() {
   };
 }
 
-export function getWalletSummary() {
-  const rows = walletRepository.listRows();
+export async function getWalletSummary() {
+  const rows = await walletRepository.listRows();
   const totalUnits = rows.reduce((total, row) => total + row.units, 0);
   const currentValue = rows.reduce((total, row) => total + row.value, 0);
 
